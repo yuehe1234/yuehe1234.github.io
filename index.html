@@ -1,76 +1,342 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yuehe | 个人主页</title>
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background: linear-gradient(135deg, #0f172a, #1e293b);
-            color: #f1f5f9;
-            font-family: Arial, sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-        }
-        .card {
-            width: 100%;
-            max-width: 600px;
-            padding: 48px 32px;
-            border: 1px solid #334155;
-            border-radius: 24px;
-            background: #ffffff08;
-            text-align: center;
-        }
-        .avatar {
-            width: 90px;
-            height: 90px;
-            margin: auto;
-            border-radius: 50%;
-            background: #38bdf8;
-            color: #0f172a;
-            font-size: 38px;
-            line-height: 90px;
-            font-weight: bold;
-        }
-        h1 {
-            font-size: 36px;
-        }
-        p {
-            color: #94a3b8;
-            line-height: 1.8;
-        }
-        a {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 12px 28px;
-            background: #38bdf8;
-            color: #0f172a;
-            border-radius: 10px;
-            text-decoration: none;
-        }
-        footer {
-            margin-top: 40px;
-            font-size: 13px;
-            color: #64748b;
-        }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Yuehe</title>
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+html,body{
+  width:100%;
+  height:100%;
+}
+body{
+  overflow:hidden;
+  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(88,120,255,.18), transparent 30%),
+    radial-gradient(circle at 80% 30%, rgba(182,74,255,.16), transparent 28%),
+    radial-gradient(circle at 50% 80%, rgba(90,220,255,.10), transparent 35%),
+    linear-gradient(135deg, #04050a 0%, #0b1020 45%, #06070c 100%);
+  color:#fff;
+}
+
+canvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+
+.glow{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(500px circle at var(--x,50%) var(--y,50%), rgba(126,92,255,.16), transparent 70%);
+}
+
+.scene{
+  position:relative;
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:40px;
+}
+
+.ring{
+  position:absolute;
+  width:min(78vw, 920px);
+  aspect-ratio:1 / 1;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:
+    0 0 80px rgba(98,92,255,.15),
+    inset 0 0 80px rgba(255,255,255,.03);
+  animation:spin 26s linear infinite;
+}
+
+.ring::before,
+.ring::after{
+  content:"";
+  position:absolute;
+  inset:12%;
+  border-radius:50%;
+  border:1px solid rgba(173,203,255,.08);
+}
+
+.ring::after{
+  inset:24%;
+  border-color:rgba(195,143,255,.10);
+}
+
+.content{
+  position:relative;
+  z-index:2;
+  text-align:center;
+  width:min(100%, 1000px);
+}
+
+.kicker{
+  color:rgba(220,225,255,.75);
+  font-size:12px;
+  letter-spacing:7px;
+  margin-bottom:28px;
+  text-transform:uppercase;
+}
+
+.name-wrap{
+  position:relative;
+  display:inline-block;
+  line-height:.9;
+  user-select:none;
+}
+
+.name-back{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+  filter:blur(14px);
+  opacity:.28;
+  transform:translate(10px, 12px);
+}
+
+.name-back .row1,
+.name-back .row2{
+  background:linear-gradient(90deg,#74d8ff,#8f7dff,#dd8cff);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.name-front{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.row1,
+.row2{
+  display:block;
+  font-weight:900;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+
+.name-front .row1{
+  font-size:clamp(54px, 12vw, 140px);
+  color:#f7f9ff;
+  text-shadow:
+    0 0 18px rgba(255,255,255,.10),
+    0 0 36px rgba(115,160,255,.12);
+  transform:translateX(-0.08em);
+}
+
+.name-front .row2{
+  font-size:clamp(78px, 16vw, 210px);
+  background:linear-gradient(180deg,#ffffff 0%, #d7dfff 38%, #8f84ff 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  text-shadow:
+    0 0 24px rgba(110,125,255,.20);
+  transform:translateX(0.12em);
+}
+
+.line{
+  width:min(240px, 45vw);
+  height:1px;
+  margin:26px auto 22px;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+}
+
+.sub{
+  font-size:13px;
+  letter-spacing:10px;
+  color:rgba(210,216,235,.72);
+  text-transform:uppercase;
+}
+
+.github-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:62px;
+  height:62px;
+  margin-top:38px;
+  border-radius:50%;
+  text-decoration:none;
+  color:#ffffff;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.04);
+  backdrop-filter:blur(10px);
+  box-shadow:
+    0 0 0 rgba(0,0,0,0),
+    inset 0 0 0 1px rgba(255,255,255,.02);
+  transition:.35s ease;
+}
+
+.github-link:hover{
+  transform:translateY(-4px) scale(1.05);
+  border-color:rgba(145,123,255,.55);
+  background:rgba(145,123,255,.18);
+  box-shadow:0 0 30px rgba(145,123,255,.28);
+}
+
+.github-link svg{
+  width:29px;
+  height:29px;
+  fill:currentColor;
+}
+
+.footer{
+  position:absolute;
+  bottom:24px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:10px;
+  letter-spacing:5px;
+  color:rgba(156,164,188,.55);
+  text-transform:uppercase;
+}
+
+@keyframes spin{
+  from{ transform:rotate(0deg); }
+  to{ transform:rotate(360deg); }
+}
+
+@media (max-width:700px){
+  .kicker{
+    font-size:10px;
+    letter-spacing:5px;
+    margin-bottom:22px;
+  }
+  .sub{
+    font-size:11px;
+    letter-spacing:6px;
+  }
+  .github-link{
+    width:56px;
+    height:56px;
+    margin-top:30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .ring{
+    animation:none;
+  }
+}
+</style>
 </head>
 <body>
-    <main class="card">
-        <div class="avatar">Y</div>
-        <h1>Hello, I'm Yuehe.</h1>
-        <p>欢迎来到我的个人主页。</p>
-        <p>这里将记录我的学习、思考、技术探索与个人成长。</p>
-        <a href="https://github.com/yuehe1234">My GitHub</a>
-        <footer>© 2026 Yuehe · 保持热爱，持续探索</footer>
-    </main>
+
+<canvas id="stars"></canvas>
+<div class="glow"></div>
+
+<main class="scene">
+  <div class="ring"></div>
+
+  <section class="content">
+    <div class="kicker">Digital Presence</div>
+
+    <div class="name-wrap" aria-label="Yuehe">
+      <div class="name-back">
+        <span class="row1">YU</span>
+        <span class="row2">EHE</span>
+      </div>
+      <div class="name-front">
+        <span class="row1">YU</span>
+        <span class="row2">EHE</span>
+      </div>
+    </div>
+
+    <div class="line"></div>
+    <div class="sub">Stay Curious</div>
+
+    <a
+      class="github-link"
+      href="https://github.com/yuehe1234"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="GitHub"
+      title="GitHub"
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38
+        0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13
+        -.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66
+        .07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15
+        -.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04
+        2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07
+        -1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21
+        .15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+      </svg>
+    </a>
+  </section>
+
+  <div class="footer">Est. 2026</div>
+</main>
+
+<script>
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let stars = [];
+
+function resize(){
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  stars = Array.from({length: 140}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.4 + 0.2,
+    speed: Math.random() * 0.22 + 0.03,
+    alpha: Math.random() * 0.65 + 0.15
+  }));
+  if(reduced) draw();
+}
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(const s of stars){
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle = `rgba(220,230,255,${s.alpha})`;
+    ctx.fill();
+
+    if(!reduced){
+      s.y -= s.speed;
+      if(s.y < 0){
+        s.y = canvas.height;
+        s.x = Math.random() * canvas.width;
+      }
+    }
+  }
+  if(!reduced) requestAnimationFrame(draw);
+}
+
+window.addEventListener("resize", resize);
+resize();
+if(!reduced) draw();
+
+window.addEventListener("pointermove", e => {
+  document.body.style.setProperty("--x", e.clientX + "px");
+  document.body.style.setProperty("--y", e.clientY + "px");
+});
+</script>
+
 </body>
 </html>
